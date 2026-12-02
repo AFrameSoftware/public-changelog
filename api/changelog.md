@@ -6,6 +6,23 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-02
+
+The `prospecting` field is removed from Contact Notes, Tasks and Task Template Entries.
+
+### <span style="color: red;">Breaking Changes</span>
+
+#### `prospecting` removed
+
+AFrame no longer asks users to flag prospecting activity. A record counts as prospecting because of what it is: a phone, letter or in-person Contact Note, a completed phone, letter or email Task on a Contact, or an email sent to a Contact that is not part of a batch and not attached to a Task.
+
+- Contact Notes, Tasks and Task Template Entries no longer return `prospecting`. This applies to `GET /contact-notes/{contactNoteId}`, `GET /contact/{contactId}/contact-notes`, `GET /tasks/{taskId}`, `POST /tasks/search`, `GET /task-templates/{taskTemplateId}/task-template-entries`, the responses of the create and update endpoints, and the Contact Note payload delivered by the `CONTACT_NOTE_CREATED` and `CONTACT_NOTE_UPDATED` webhooks.
+- `POST /contact-notes` and `POST /tasks` ignore a `prospecting` value sent in the request.
+- `PATCH /contact-notes/{contactNoteId}` and `PATCH /tasks/{taskId}` return `400` for an operation on `/prospecting`. Remove it from your patch documents.
+- To have a record count as prospecting, set its type: `noteType` `PHONE`, `LETTER` or `IN_PERSON` on a Contact Note, or `taskType` `PHONE`, `LETTER` or `EMAIL` on a Contact's Task.
+
+---
+
 ## 2026-11-25
 
 A file uploaded to a placeholder document without `newFileName` can now be renamed with the team's file naming pattern.
