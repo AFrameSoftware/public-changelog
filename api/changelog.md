@@ -6,6 +6,17 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-03
+
+Error responses for unreadable request bodies no longer include parser details.
+
+### Changes
+
+- A request whose JSON body cannot be read returns `400` with the message `Malformed JSON request` and a `requestId`, without a `detail`. Check the body against the endpoint's schema, and quote the `requestId` when contacting support.
+- A `500` caused by a response that could not be written returns the message `Failed to write response.` without internal exception text.
+
+---
+
 ## 2026-12-02
 
 The `prospecting` field is removed from Contact Notes, Tasks and Task Template Entries.
