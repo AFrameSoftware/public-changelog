@@ -6,6 +6,25 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-12
+
+The `intakeInstructions` field is removed from templates and template entries, and renamed `description` on custom fields and participant roles.
+
+### <span style="color: red;">Breaking Changes</span>
+
+#### `intakeInstructions` removed from templates
+
+- `GET /task-templates`, `GET /event-templates`, `GET /attachment-templates` and `GET /participant-templates` no longer return `intakeInstructions` on each template.
+- `GET /event-templates/{eventTemplateId}/event-template-entries` and `GET /attachment-templates/{attachmentTemplateId}/attachment-template-entries` no longer return it on each entry.
+
+#### `intakeInstructions` renamed `description` on custom fields and participant roles
+
+- `GET /fields` and `GET /fields/tree` return `description` on each custom field in place of `intakeInstructions`.
+- `GET /xaction-participant-roles` returns `description` on each participant role in place of `intakeInstructions`, as does the `xactionParticipantRole` of each entry from `GET /participant-templates/{participantTemplateId}/participant-template-entries`.
+- `description` is a nullable string, at most 500 characters, and is read-only through the API.
+
+---
+
 ## 2026-12-03
 
 Error responses for unreadable request bodies no longer include parser details.
