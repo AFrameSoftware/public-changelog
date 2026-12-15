@@ -6,6 +6,19 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-15
+
+AFrame can now switch the API off for a short time, refuses an API key's requests for a minute after many failed ones, and no longer limits how many changes MCP tools make per team member.
+
+### Changes
+
+- While the API or the MCP server is switched off for maintenance or an incident, requests return `503` with a `Retry-After` header and the message `The AFrame API is temporarily unavailable. Please retry later.` (on `/mcp`, `AFrame MCP access is temporarily unavailable. Please retry later.`). Wait the number of seconds in `Retry-After` and retry. A refused MCP tool call is answered as a failed tool result that tells the agent to wait and retry later.
+- An API key (or AI app connection) whose requests draw many `400`, `403`, `404` or `405` responses in a short time may have all of its requests refused with `429` and the message `Too many failed requests.` for the rest of the minute. The team's other API keys and AI apps are not affected. The response carries the usual `X-RateLimit-*` and `Retry-After` headers. On `/mcp`, the refused tool call tells the agent how long to wait.
+- The per-team request limits (60 a minute and 2,500 an hour) are applied when enforced, and may be switched off. Clients should still honor `429` and `Retry-After`.
+- MCP tools no longer have a separate limit on the changes one team member can make. The team's request limits still apply.
+
+---
+
 ## 2026-12-12
 
 The `intakeInstructions` field is removed from templates and template entries, and renamed `description` on custom fields and participant roles.
