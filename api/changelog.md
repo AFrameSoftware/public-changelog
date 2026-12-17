@@ -6,6 +6,35 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-17
+
+Transaction Property Types and Sources can now be listed, so their IDs can be used when updating those custom fields.
+
+### <span style="color: green;">New Endpoints</span>
+
+#### `GET /xaction-prop-types` — List Transaction Property Types
+
+Returns every Transaction Property Type defined for the Team, sorted by name. Returned as a flat array (not paged). Also available as the MCP tool `list_xaction_prop_types`.
+
+**Payload:** `List<XactionPropTypeDto>`
+- `xactionPropTypeId` *(integer)*
+- `name` *(string)*
+
+#### `GET /xaction-sources` — List Transaction Sources
+
+Returns every Transaction Source defined for the Team, sorted by name. Returned as a flat array (not paged). Also available as the MCP tool `list_xaction_sources`.
+
+**Payload:** `List<XactionSourceDto>`
+- `xactionSourceId` *(integer)*
+- `name` *(string)*
+
+### Changes
+
+- Custom fields with the `fieldType` `SYS_PROP_TYPE` or `SYS_SOURCE` store one of these IDs, not a name. To set one with `PATCH /xactions/{xactionId}/fields/{fieldId}` or `PATCH /xactions/{xactionId}/fields/code/{mergeFieldCode}`, send the ID as a string, e.g. `{"op": "replace", "path": "/value", "value": "12"}`.
+- When either `PATCH` endpoint returns `422`, the response now includes the validation errors that explain why the value was refused. They were previously missing.
+
+---
+
 ## 2026-12-15
 
 AFrame can now switch the API off for a short time, refuses an API key's requests for a minute after many failed ones, and no longer limits how many changes MCP tools make per team member.
