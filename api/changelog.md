@@ -6,6 +6,17 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-20
+
+AI apps that sign in to AFrame get instructions written for them, not for an API key.
+
+### Changes
+
+- MCP server instructions and write refusals now say "this connection" instead of "this API key". When a signed-in AI app lacks the access a request needs, the assistant tells the user to disconnect the app under **My Profile > Integrations > AI Connections** and connect it again with a higher access level. Connections that use an API key are still told to use a **Read & Write** or **Full Access** key.
+- The MCP Tools page now starts with the Claude Connectors Directory listing, says the access level is chosen during sign-in, and gives the correct menu paths: **My Profile > Integrations > AI Connections** for connected AI apps and **My Profile > Developer Zone > API Keys** for API keys.
+
+---
+
 ## 2026-12-17
 
 Transaction Property Types and Sources can now be listed, so their IDs can be used when updating those custom fields.
