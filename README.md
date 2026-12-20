@@ -68,7 +68,10 @@ Each AI app adds connectors a little differently, so this prompt has your app wa
 
 Once connected, the assistant can search and read your transactions, contacts, tasks, dates, notes, emails and files, and search the AFrame help center. Depending on the access level, it can also create, update and delete records, apply templates, and save email drafts for you to review and send.
 
+
 ### Command-line and coding tools
+
+Developers and power users can also connect AFrame to command-line and coding assistants such as Claude Code, Cursor, VS Code or Gemini CLI. These tools are set up with a command or a settings file instead of a connector screen. In return, they can do things a chat app can't, such as adding files from your computer to a transaction's documents, or using AFrame in scripts and automation. If you only use a chat app, you can skip this section.
 
 #### Server details
 
