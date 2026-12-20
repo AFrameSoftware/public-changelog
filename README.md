@@ -28,7 +28,7 @@
 
 This repository publishes the changelog for the AFrame Public API (`/api-pub/v1`): [`api/changelog.md`](api/changelog.md). Every update is published as a **GitHub Release**, so you can subscribe by email or RSS and see new endpoints, breaking changes, and bug fixes the moment they're announced.
 
-It also documents the [AFrame MCP server](#aframe-mcp-server), which lets AI assistants such as Claude, ChatGPT, Cursor and VS Code work with your AFrame data. Most MCP tools are built on Public API endpoints, so changes to those endpoints in the changelog also apply to the matching tools.
+It also documents the [AFrame MCP server](#aframe-mcp-server), which lets AI apps like ChatGPT, Claude and Gemini work with your AFrame contacts and transactions. Most MCP tools are built on Public API endpoints, so changes to those endpoints in the changelog also apply to the matching tools.
 
 This repository contains documentation only - no application source code.
 
@@ -52,32 +52,34 @@ https://github.com/AFrameSoftware/public-changelog/releases.atom
 
 ## AFrame MCP Server
 
-The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is an open standard for connecting AI assistants to outside tools and data. The AFrame MCP server lets an assistant search and read your transactions, contacts, tasks, dates, notes, emails and files, and search the AFrame help center. Depending on the access you give it, it can also create, update and delete records, apply templates, and save email drafts for you to review and send.
+[MCP](https://modelcontextprotocol.io) lets AI apps like ChatGPT, Claude & Gemini work with your AFrame contacts and transactions. Add this link to your AI app, then sign in to AFrame when it asks.
+
+**MCP Server Link**
+
+```
+https://api.aframeonline.com/api-pub/mcp
+```
+
+**Not sure how?** Paste this into your AI app:
+
+> How do I connect you to AFrame? Here is the MCP server link: https://api.aframeonline.com/api-pub/mcp
+
+Each AI app adds connectors a little differently, so this prompt has your app walk you through its own steps. On the AFrame sign-in screen you choose the [access level](#access-levels). If your AI app can't sign in to AFrame, [connect with an API key](#connect-with-an-api-key) instead.
+
+Once connected, the assistant can search and read your transactions, contacts, tasks, dates, notes, emails and files, and search the AFrame help center. Depending on the access level, it can also create, update and delete records, apply templates, and save email drafts for you to review and send.
+
+### Command-line and coding tools
+
+#### Server details
 
 | | |
 |---|---|
 | **Server URL** | `https://api.aframeonline.com/api-pub/mcp` |
 | **Transport** | Streamable HTTP (stateless) |
-| **Authentication** | Sign in with AFrame (OAuth). An `X-AFrame-API-Key` header is also accepted for clients that cannot sign in. |
+| **Authentication** | Sign in with AFrame (OAuth), or an `X-AFrame-API-Key` header for tools that cannot sign in |
 | **Registry name** | `com.aframeonline/aframe` |
 
-Most people should connect by signing in from their AI app (step 1). You don't need an API key for that. API keys are for tools and scripts that cannot sign in (see [Connect with an API key](#connect-with-an-api-key)).
-
-### 1. Connect your AI app
-
-#### Claude (claude.ai, Claude Desktop and the Claude mobile apps)
-
-1. Open [AFrame in the Claude Connectors Directory](https://claude.ai/directory/connectors/aframe).
-2. Click **Connect**, sign in to AFrame, and choose the access level (see below).
-3. Start a chat and try *"Show me my open transactions."*
-
-If AFrame isn't listed in your directory and your Claude plan allows custom connectors, go to **Settings → Connectors → Add custom connector**, enter the server URL above, and sign in when asked.
-
-#### ChatGPT and other apps that add MCP servers as connectors
-
-Add a custom connector (it may be called an app or an MCP server) with the server URL above. When the app asks, sign in to AFrame and choose the access level.
-
-#### Claude Code
+#### Claude Code (sign in)
 
 ```bash
 claude mcp add --transport http aframe https://api.aframeonline.com/api-pub/mcp
@@ -85,43 +87,16 @@ claude mcp add --transport http aframe https://api.aframeonline.com/api-pub/mcp
 
 Then run `/mcp` in Claude Code, select **aframe**, and sign in to AFrame in the browser window that opens.
 
-#### Access levels
+#### Other tools (API key)
 
-You choose the access level on the AFrame sign-in screen. Every tool acts as you and only sees your team, so the assistant can see and do no more than you can in AFrame.
-
-| Access level | What the assistant can do |
-|---|---|
-| **Read Only** | Search and read records, files and help articles. Tools that change data are hidden. |
-| **Read & Write** | Everything above, plus create and update records (also several at once), add Managed Agents to the team, apply task, date and document templates to a transaction, save email drafts, and add files to transaction documents. |
-| **Full Access** | Everything above, plus delete tasks, contact notes, dates, transaction notes, participants, the contact linked to a participant, and document files. The assistant confirms each deletion with you first. |
-
-Start with **Read Only** unless you want the assistant to make changes. Only choose **Full Access** if you want it to delete.
-
-#### Manage connected apps
-
-See and disconnect your connected AI apps in AFrame under [My Profile → Integrations → AI Connections](https://www.aframeonline.com/afs/app/r/admin-app-user/integrations/ai-connections). Disconnecting takes effect right away. To change an app's access level, disconnect it, then connect it again and choose the new level when you sign in.
-
-### 2. Check the connection
-
-Ask the assistant *"Who am I in AFrame?"*. It calls `whoami` and answers with your name and team.
-
-- **Wrong person or team?** Disconnect the app under **AI Connections** and connect again, signing in with the right AFrame login.
-- **Authentication error?** Connect again from the AI app. If you use an API key, check that it was copied in full and has not been deleted.
-
-### Connect with an API key
-
-Use an API key only when your client cannot sign in, such as scripts, automation, or clients configured with a fixed header. An API key works the same way as a signed-in app, except that the key's scope sets the access level.
-
-#### Create a key
-
-Create a key under [My Profile → Developer Zone → API Keys](https://www.aframeonline.com/afs/app/r/admin-app-user/api-keys). Pick its scope: **Read Only**, **Read & Write** or **Full Access**. These match the [access levels](#access-levels) above. A key's scope cannot be changed later, so create a new key for a different level. Treat the key like a password: anyone who has it can act as you in AFrame.
-
-Replace `YOUR_API_KEY` with your key in the examples below.
+Tools such as Cursor, VS Code, Gemini CLI and Codex CLI connect with an [API key](#connect-with-an-api-key). Most take the server URL and an `X-AFrame-API-Key` header in their MCP settings. Replace `YOUR_API_KEY` in the examples below with your key.
 
 <details>
-<summary><strong>Claude Code, Cursor, VS Code, and other clients</strong></summary>
+<summary><strong>Configuration examples</strong></summary>
 
-#### Claude Code
+#### Claude Code with an API key
+
+Use this instead of signing in, for example on a server or in automation:
 
 ```bash
 claude mcp add --transport http aframe https://api.aframeonline.com/api-pub/mcp \
@@ -169,7 +144,22 @@ VS Code prompts for the key once and stores it securely, so it never sits in the
 }
 ```
 
-#### Clients that only run local servers
+#### Gemini CLI (`~/.gemini/settings.json`)
+
+```json
+{
+  "mcpServers": {
+    "aframe": {
+      "httpUrl": "https://api.aframeonline.com/api-pub/mcp",
+      "headers": {
+        "X-AFrame-API-Key": "YOUR_API_KEY"
+      }
+    }
+  }
+}
+```
+
+#### Tools that only run local servers
 
 Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) (requires Node.js) to bridge to the remote server:
 
@@ -198,6 +188,35 @@ Use [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) (requires Node.js) 
 Point the client at the server URL with the Streamable HTTP transport, and send your key in the `X-AFrame-API-Key` header on every request.
 
 </details>
+
+### Connect with an API key
+
+Use an API key when your AI app or tool can't sign in to AFrame, and for scripts and automation.
+
+Create a key under [My Profile → Developer Zone → API Keys](https://www.aframeonline.com/afs/app/r/admin-app-user/api-keys) and pick its scope, which sets the key's [access level](#access-levels). You can't change a key's scope later, so create a new key for a different level. Treat the key like a password: anyone who has it can act as you in AFrame.
+
+### Access levels
+
+When you sign in, you choose the access level on the AFrame sign-in screen. With an API key, the key's scope sets it. Either way, every tool acts as you and only sees your team, so the assistant can see and do no more than you can in AFrame.
+
+| Access level | What the assistant can do |
+|---|---|
+| **Read Only** | Search and read records, files and help articles. Tools that change data are hidden. |
+| **Read & Write** | Everything above, plus create and update records (also several at once), add Managed Agents to the team, apply task, date and document templates to a transaction, save email drafts, and add files to transaction documents. |
+| **Full Access** | Everything above, plus delete tasks, contact notes, dates, transaction notes, participants, the contact linked to a participant, and document files. The assistant confirms each deletion with you first. |
+
+Start with **Read Only** unless you want the assistant to make changes. Only choose **Full Access** if you want it to delete.
+
+### Manage connected apps
+
+See and disconnect the AI apps you signed in to under [My Profile → Integrations → AI Connections](https://www.aframeonline.com/afs/app/r/admin-app-user/integrations/ai-connections). Disconnecting takes effect right away. To change an app's access level, disconnect it, then connect it again and choose the new level when you sign in. To stop an API key from working, delete it under **Developer Zone → API Keys**.
+
+### Check the connection
+
+Ask the assistant *"Who am I in AFrame?"*. It calls `whoami` and answers with your name and team.
+
+- **Wrong person or team?** Disconnect the app under **AI Connections** and connect again, signing in with the right AFrame login.
+- **Authentication error?** Connect again from the AI app. If you use an API key, check that it was copied in full and has not been deleted.
 
 ### Tools
 
