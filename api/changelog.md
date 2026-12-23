@@ -6,6 +6,16 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-23
+
+A request body with an unrecognized value now gets an error that says which value is wrong and what is allowed.
+
+### Changes
+
+- When a JSON body holds an unrecognized value for a field with a fixed set of values, the `400` response now names the field, the value sent and the allowed values, instead of `Malformed JSON request`. For example, `POST /xactions/search` with `"xactionStages": ["CLOSED"]` returns `Invalid value "CLOSED" for xactionStages. Allowed values: PRE_ACTIVE, ACTIVE, UNDER_CONTRACT, SOLD, NOT_SOLD, NOT_ACTIVE`. Other bodies that cannot be read still return `Malformed JSON request`.
+
+---
+
 ## 2026-12-20
 
 AI apps that sign in to AFrame get instructions written for them, not for an API key.
