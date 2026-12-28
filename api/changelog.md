@@ -33,6 +33,10 @@ Transaction and Contact searches have more filters, so fewer results need to be 
   - `lastProspected`: date range. Contacts never prospected are not returned, and a range with only `to` also leaves out snoozed Contacts.
 - Each list of IDs in these two searches can hold at most 100. More returns `422`.
 - MCP server instructions and the `daily-priorities` prompt now use the new filters.
+- Creating or updating a Transaction Attachment with a `title` over 100 characters, or a `description` or `webLink` over 500, now returns `422` and names the field. It returned `500` before. The documentation wrongly gave limits of 300 for `title` and 65,535 for `description`.
+- `PATCH /xaction-attachments/{xactionAttachmentId}` now says what is wrong when it returns `422`. The list of errors was empty before.
+- `POST /tasks/search` now returns `400` and names the filter when `assignees` or `completedBy` contains an empty value, such as `[null]` or `[""]`. It returned `500` before. An empty list still means no filter.
+- A `null` in a list with a fixed set of values, such as `"taskStatuses": [null]`, still returns `400`, but the message now names the field instead of `Malformed JSON request`.
 - Documentation fix: a `page` or `pageSize` out of range returns `400`, not `422`, on the Contact, Transaction, Task, Event and Team Member searches. The behavior has not changed.
 
 ---
