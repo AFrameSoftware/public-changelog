@@ -6,6 +6,37 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-28
+
+Transaction and Contact searches have more filters, so fewer results need to be fetched and sorted out by the client.
+
+### <span style="color: red;">Breaking Changes</span>
+
+- `POST /xactions/search` now returns `422` when `searchCriteriaXactionDto.xactionIds` holds more than 100 IDs. The limit was documented but not enforced.
+
+### Changes
+
+- `POST /xactions/search` (MCP tool `search_xactions`) has these new filters in `searchCriteriaXactionDto`:
+  - `xactionSides`: `BUYER`, `SELLER`, `DUAL`
+  - `appUserIds`: Transactions these Team Members are assigned to, in any role
+  - `appUserIdRoles`: limits `appUserIds` to `PRIMARY_AGENT`, `CO_AGENT`, `ASSISTANT1` or `ASSISTANT2`. Sending it without `appUserIds` returns `422`.
+  - `contactIds`: Transactions where any of these Contacts is a participant
+  - `xactionStatusIds`, `xactionSourceIds`, `xactionPropTypeIds`
+  - `closingDate`, `closedDate`, `listDate`, `onMarketDate`, `effectiveDate`, `expireDate`: date ranges with `from` and `to` (both inclusive)
+  - `listPriceMin`, `listPriceMax`, `contractPriceMin`, `contractPriceMax` (inclusive)
+- When `xactionStages` has both open and closed stages, `closingDate` limits only the open ones and `closedDate` only the closed ones. For example, `UNDER_CONTRACT` and `SOLD` with only `closingDate` returns every `SOLD` Transaction. Send both dates to limit both.
+- `POST /contacts/search` (MCP tool `search_contacts`) has these new filters in `contactSearchCriteriaDto`:
+  - `contactIds`
+  - `appUserIdOwners`: Contacts owned by any of these Team Members
+  - `relationshipRatings`: `A` to `E`
+  - `noRelationshipRating`, `noCategory`: when `true`, only Contacts without a rating or without a category. `relationshipRatings` or `categories` is then ignored.
+  - `lastProspected`: date range. Contacts never prospected are not returned, and a range with only `to` also leaves out snoozed Contacts.
+- Each list of IDs in these two searches can hold at most 100. More returns `422`.
+- MCP server instructions and the `daily-priorities` prompt now use the new filters.
+- Documentation fix: a `page` or `pageSize` out of range returns `400`, not `422`, on the Contact, Transaction, Task, Event and Team Member searches. The behavior has not changed.
+
+---
+
 ## 2026-12-23
 
 A request body with an unrecognized value now gets an error that says which value is wrong and what is allowed.
