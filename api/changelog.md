@@ -6,6 +6,44 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-29
+
+Several people or companies can now be found by name in one request, and the name filters of the Contact search are stricter.
+
+### <span style="color: red;">Breaking Changes</span>
+
+- `POST /contacts/search` (MCP tool `search_contacts`): `firstName` and `lastName` no longer find alt contacts. **These requests return fewer results, not an error.** Use `POST /contacts/lookup` to search both names at once, or `altContactLastName` for the alt contact only.
+- `POST /contacts/search` now returns `422` when `firstName` is sent without `lastName`, or `altContactFirstName` without `altContactLastName`.
+
+### <span style="color: green;">New Endpoints</span>
+
+#### `POST /contacts/lookup` — Look Up Contacts by Name or Company
+
+Finds the Contacts for up to 20 people or companies in one request, which counts as one request toward the rate limit. Also available as the MCP tool `lookup_contacts`.
+
+- Each lookup needs `lastName` or `company`, of at least 2 characters. `firstName` is optional and can be a single letter.
+- Every field matches from the start of the value, and a Contact must match every field sent.
+- `lastName` and `firstName` find the main contact or the alt contact, and must match the same person.
+- When a value could be a person or a company, send it as two lookups.
+- Each lookup returns at most 10 Contacts. When `hasMore` is `true`, add a field to narrow the lookup, or page through `POST /contacts/search`.
+- Returns `422` when there are no lookups or more than 20, or when a lookup is invalid.
+
+**Request:** `APIContactLookupQueryDto`
+- `lookups` *(array)* — each with `lastName`, `firstName`, `company` *(string)*
+
+**Payload:** `APIContactLookupResultListDto`
+- `results` *(array)* — one per lookup, in the order they were sent
+  - `lookup` — the lookup as it was sent
+  - `contacts` *(APIContactDigestDto[])* — the same Contact fields as `POST /contacts/search`; empty when none match
+  - `hasMore` *(boolean)*
+
+### Changes
+
+- `POST /contacts/search` with `lastName` or `company` is faster.
+- MCP server instructions and the `new-contact` prompt now use `lookup_contacts` to find Contacts by name.
+
+---
+
 ## 2026-12-28
 
 Transaction and Contact searches have more filters, so fewer results need to be fetched and sorted out by the client.
