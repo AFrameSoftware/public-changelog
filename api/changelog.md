@@ -6,6 +6,17 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2026-12-30
+
+The Tasks of several Transactions can now be found in one request.
+
+### Changes
+
+- `POST /tasks/search` (MCP tool `search_tasks`) has a new filter in `taskSearchCriteriaDto`: `xactionIds`, which returns the Tasks of any of these Transactions. It can hold at most 100 IDs. More returns `422`. `xactionId` still works, and is ignored when `xactionIds` is sent.
+- MCP server instructions now use `xactionIds` to find the Tasks of several Transactions.
+
+---
+
 ## 2026-12-29
 
 Several people or companies can now be found by name in one request, and the name filters of the Contact search are stricter.
