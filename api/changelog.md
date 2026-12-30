@@ -8,12 +8,44 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ## 2026-12-30
 
-The Tasks of several Transactions can now be found in one request.
+The Tasks of several Transactions can now be found in one request, several errors are fixed, and the documentation now matches what the API does.
+
+### <span style="color: red;">Breaking Changes</span>
+
+- `POST /xactions/search` (MCP tool `search_xactions`) now returns the most recently edited Transactions first. It returned the oldest edits first.
+- `POST /xactions` (MCP tool `create_xaction`) now returns `xactionFieldData` keyed by Merge Field Code, such as `f_EarnestMoney`, as `GET` and `PATCH` already do. It was keyed by Field ID. `POST /integrations/zapier/xactions` is unchanged.
+- `sort` is removed from `APIEventCreateDto`, because it never had an effect. REST requests that still send it succeed as before. The MCP tool `create_xaction_event` refuses it.
+- Tasks: `completeDate` on a Task that is not complete, and an unknown `dueDateAdjustmentRulesId`, now return `422`. Both were dropped without an error.
+- `POST /tasks` (MCP tool `create_task`) now returns `422` for an unknown `sys_` value in `dateAdjustReferenceCode`, and for `dueDateAdjustRefTaskIdParent`, `folderId` or `newFolderName` on a Task without a Transaction or Contact. `PATCH /tasks/{taskId}` returns it for the two folder fields too. They were dropped without an error.
 
 ### Changes
 
 - `POST /tasks/search` (MCP tool `search_tasks`) has a new filter in `taskSearchCriteriaDto`: `xactionIds`, which returns the Tasks of any of these Transactions. It can hold at most 100 IDs. More returns `422`. `xactionId` still works, and is ignored when `xactionIds` is sent.
 - MCP server instructions now use `xactionIds` to find the Tasks of several Transactions.
+- `PATCH /tasks/{taskId}` (MCP tool `update_task`) now changes `dateAdjustReferenceCode`, `dueDateAdjustRefTaskIdParent` and `dueDateAdjustmentRulesId`. They were accepted but not saved. An unknown value, a parent Task on another Transaction or Contact, or a parent that is one of the Task's own child Tasks returns `422`, and so does a `dueDateAdjustType` that does not match the `dateAdjustReferenceCode` sent with it.
+- `completeDate` is now saved when a Task is created as `COMPLETE`, or set to `COMPLETE` in the same request. It was replaced by today's date.
+- The next Task of a completed recurring Task no longer starts with the `completeDate` of the one before it.
+- `reminderTime` is now kept when a Task has no `reminderDate`: the reminder is on the due date at that time. It was replaced by the due time or 9:00 AM.
+- `POST /tasks/batch/update` (MCP tool `update_tasks`): sending `dueDate` now also turns off the date formula of a Task that already has that due date.
+- `PATCH /contacts/{contactId}` (MCP tool `update_contact`) now returns `422` when an email, phone, fax, website or salutation, or a phone or fax description, is too long. These lengths were not checked.
+- Transaction Notes: creating a note with `systemActivityType` `PRICE_CHANGE` works. It returned `404`.
+- Updating a Task, Contact Note or Transaction Note, and creating a Team Member without a valid role, now return the reasons in `error.validationErrors` with the `422`.
+- `PATCH /xaction-participants/{xactionParticipantId}` returns `422` when `agentVisible` or `buyerSellerVisible` is null. It returned a server error.
+- `newFolderName` in an update of a Task, Event or Transaction Attachment now moves an item that is already in a Folder. It was ignored unless `folderId` was also set to null.
+- `POST /contacts/batch/owners` (MCP tool `change_contacts_owners`): when a Team Member's own Contact is in the batch, that Team Member is now removed from the other Contacts, and stays an owner of their own Contact only.
+- The Participants list of a Transaction that does not exist returns `404`. It returned `403`.
+
+### Documentation fixes
+
+These describe how the API already worked:
+
+- **Required fields:** a Contact needs a company, or both a first and last name. `primaryAddress` of a Contact, `timeZone` of a Transaction and `noteType` of a Contact Note are optional. A Team Member needs `roles` and `timeZone`, and an Event needs a `title`. MCP tools no longer refuse a call that leaves out an optional field.
+- **Transactions:** which prices and dates each stage needs, how to change the Closing Date, and how custom field values are read.
+- **Tasks and Events:** how calculated dates and completion work, and that applying a template again adds its items again.
+- **Contacts:** a batch change of ratings, categories or owners changes every Contact or none. Unknown category names are created, and too-long text is cut on create but refused on update.
+- **Participants, notes and attachments:** visibility defaults, when an attachment is marked complete, and that note text over 5,000 characters is cut.
+- **Lists:** which lists are paged, and what each one includes.
+- Response codes, examples, maximum lengths and rate limit details are corrected throughout, including the Zapier endpoints.
 
 ---
 
