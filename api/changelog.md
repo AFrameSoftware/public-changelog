@@ -6,6 +6,20 @@ To be notified when this changelog is updated, [subscribe to changelog updates](
 
 ---
 
+## 2027-01-02
+
+MCP tools that change several records at once are now marked as destructive, and the description of creating a Team Member is clearer. Nothing changes in how the API works.
+
+### Changes
+
+- These MCP tools now have `destructiveHint: true`, because they overwrite or remove existing values: `update_contacts`, `change_contacts_categories`, `change_contacts_owners`, `update_xaction_events`, `update_tasks` and `update_xaction_notes`. They were marked as only adding data. Some AI apps may now ask for approval before they call them.
+
+### Documentation fixes
+
+- `POST /app-users` (MCP tool `create_team_member`): the description now says that a Managed Agent is a person on the Team who has no login, and that no invitation or login email is sent.
+
+---
+
 ## 2026-12-30
 
 The Tasks of several Transactions can now be found in one request, several errors are fixed, and the documentation now matches what the API does.
